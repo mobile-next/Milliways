@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import CoreLocation
 
 struct RestaurantsView: View {
     @StateObject private var location = LocationFetcher(keepsUpdating: true)
