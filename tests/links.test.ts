@@ -63,7 +63,7 @@ test('the allergen guide links to the nutrition facts page', async ({ device, sc
   await device.openUrl('milliways://allergens');
   const page = await screen.getByWebView().page();
 
-  await page.getByRole('link', { name: 'Nutrition facts' }).tap();
+  await page.getByRole('link', { name: 'Nutrition facts' }).click();
   await expect(page).toHaveURL(/nutrition\.html$/);
   await expect(page.getByRole('heading', { name: 'Nutrition Facts' })).toBeVisible();
 });
