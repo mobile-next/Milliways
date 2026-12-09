@@ -47,6 +47,7 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
         requestLocation()
     }
 
+    // only needed when keepsUpdating is true; a single request ends by itself
     func stop() {
         manager.stopUpdatingLocation()
     }

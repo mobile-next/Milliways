@@ -71,10 +71,17 @@ fun RestaurantsScreen(onBack: () -> Unit) {
             override fun onProviderDisabled(provider: String) {
                 state = NearestState.LOCATION_OFF
             }
+
+            override fun onProviderEnabled(provider: String) {
+                if (state == NearestState.LOCATION_OFF) {
+                    state = NearestState.LOCATING
+                }
+            }
         }
     }
 
-    // keeps reporting new locations until the screen is left
+    // keeps reporting new locations until the screen is left. The permission is "while using the app",
+    // so the system also stops sending them when the app goes to the background
     fun startLocationUpdates() {
         val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -87,13 +94,18 @@ fun RestaurantsScreen(onBack: () -> Unit) {
             return
         }
         state = NearestState.LOCATING
-        locationManager.requestLocationUpdates(
-            LocationManager.GPS_PROVIDER,
-            LOCATION_UPDATE_INTERVAL_MS,
-            0f,
-            ContextCompat.getMainExecutor(context),
-            listener
-        )
+        try {
+            locationManager.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                LOCATION_UPDATE_INTERVAL_MS,
+                0f,
+                ContextCompat.getMainExecutor(context),
+                listener
+            )
+        } catch (e: SecurityException) {
+            // the permission can be taken away between the check above and this call
+            state = NearestState.LOCATION_OFF
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
