@@ -13,6 +13,7 @@ struct PastOrder: Identifiable {
 
 enum AccountPage: String {
     case editProfile
+    case restaurants
     case readme
     case allergens
 }
@@ -61,6 +62,8 @@ struct AccountView: View {
                     .padding(.vertical, 8)
 
                     NavigationLink("Edit Profile", value: AccountPage.editProfile)
+                    NavigationLink("Find a Restaurant", value: AccountPage.restaurants)
+                    .accessibilityIdentifier("find-restaurant")
                     NavigationLink("README", value: AccountPage.readme)
                     NavigationLink("Allergen Guide", value: AccountPage.allergens)
                     .accessibilityIdentifier("allergen-guide")
@@ -142,6 +145,7 @@ struct AccountView: View {
             .navigationDestination(for: AccountPage.self) { page in
                 switch page {
                 case .editProfile: EditProfileView()
+                case .restaurants: RestaurantsView()
                 case .readme: ReadmeView()
                 case .allergens: AllergensView()
                 }

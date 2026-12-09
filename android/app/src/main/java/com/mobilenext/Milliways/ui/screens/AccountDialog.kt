@@ -85,6 +85,7 @@ fun AccountDialog(page: AccountPage, onNavigate: (AccountPage) -> Unit, onDismis
                     onNavigate(AccountPage.ACCOUNT)
                 }
             )
+            AccountPage.RESTAURANTS -> RestaurantsScreen(onBack = { onNavigate(AccountPage.ACCOUNT) })
             AccountPage.README -> ReadmeScreen(onBack = { onNavigate(AccountPage.ACCOUNT) })
             AccountPage.ALLERGENS -> AllergensScreen(onBack = { onNavigate(AccountPage.ACCOUNT) })
             AccountPage.ACCOUNT -> AccountPageContent(name, onDismiss, onNavigate)
@@ -142,6 +143,8 @@ private fun AccountPageContent(name: String, onDismiss: () -> Unit, onNavigate: 
                 }
                 HorizontalDivider()
                 AccountLink("Edit Profile") { onNavigate(AccountPage.EDIT_PROFILE) }
+                HorizontalDivider()
+                AccountLink("Find a Restaurant", Modifier.testTag("find-restaurant")) { onNavigate(AccountPage.RESTAURANTS) }
                 HorizontalDivider()
                 AccountLink("README") { onNavigate(AccountPage.README) }
                 HorizontalDivider()

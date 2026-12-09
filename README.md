@@ -66,6 +66,15 @@ adb shell am start -a android.intent.action.VIEW -d "milliways://menu/coffee?qua
 
 My Account has two web views. **Allergen Guide** shows pages bundled with the app (`web/`), so it works offline: a search field, allergen checkboxes, an email form and a link to a second page. **README** loads this repository's README from GitHub. **Visit our website** opens the browser.
 
+## Location
+
+Two screens in My Account use the device location, so they work as a target for location overrides such as Mobilewright's `device.setGeolocation()`.
+
+- **Find a Restaurant** shows the nearest of five restaurants and how far it is, and follows the device as it moves. It shows "Location is off" when the permission is denied.
+- **Edit Profile** has "Use my location", which reads the location once.
+
+The location is only used on the device. The app never sends it anywhere.
+
 ## Community
 
 Join our [Slack](https://mobilenext.ai/join-slack), let's talk.
