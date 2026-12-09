@@ -16,6 +16,12 @@
 			path = Milliways;
 			sourceTree = "<group>";
 		};
+		2D9BE5802EBB7CE1001943C4 /* web */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = web;
+			path = ../web;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,6 +39,7 @@
 			isa = PBXGroup;
 			children = (
 				2D9BE5702EBB7CE1001943C4 /* Milliways */,
+				2D9BE5802EBB7CE1001943C4 /* web */,
 				2D9BE56F2EBB7CE1001943C4 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +69,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				2D9BE5702EBB7CE1001943C4 /* Milliways */,
+				2D9BE5802EBB7CE1001943C4 /* web */,
 			);
 			name = Milliways;
 			packageProductDependencies = (

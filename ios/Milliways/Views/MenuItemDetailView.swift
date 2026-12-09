@@ -11,8 +11,14 @@ struct MenuItemDetailView: View {
     let item: MenuItem
     @ObservedObject var orderManager: OrderManager
     @Environment(\.dismiss) var dismiss
-    @State private var quantity = 1
+    @State private var quantity: Int
     @State private var showAgeCheck = false
+
+    init(item: MenuItem, orderManager: OrderManager, quantity: Int = 1) {
+        self.item = item
+        self.orderManager = orderManager
+        _quantity = State(initialValue: quantity)
+    }
 
     var body: some View {
         GeometryReader { geometry in

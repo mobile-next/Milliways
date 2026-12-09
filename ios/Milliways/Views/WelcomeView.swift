@@ -10,11 +10,10 @@ import SwiftUI
 struct WelcomeView: View {
     @ObservedObject var orderManager: OrderManager
     @State private var floatOffset: CGFloat = 0
-    @State private var isMenuActive = false
-    @State private var showAccount = false
+    @StateObject private var navigation = AppNavigation()
 
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $navigation.path) {
             ZStack {
                 // Background image
                 Image("HeroBackground")
@@ -45,16 +44,7 @@ struct WelcomeView: View {
 
                     Spacer()
 
-                    NavigationLink(
-                        destination: MenuView(orderManager: orderManager, popToRoot: $isMenuActive)
-                            .navigationBarBackButtonHidden(true)
-                            .toolbar {
-                                ToolbarItem(placement: .navigationBarLeading) {
-                                    EmptyView()
-                                }
-                            },
-                        isActive: $isMenuActive
-                    ) {
+                    Button(action: { navigation.showMenu() }) {
                         Text("New Order")
                             .font(.headline)
                             .foregroundColor(.white)
@@ -68,10 +58,18 @@ struct WelcomeView: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Screen.self) { screen in
+                switch screen {
+                case .menu:
+                    MenuView(orderManager: orderManager, navigation: navigation)
+                case .order:
+                    OrderView(orderManager: orderManager, popToRoot: $navigation.isMenuActive)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
-                        showAccount = true
+                        navigation.showAccount = true
                     }) {
                         Image(systemName: "person.circle")
                             .font(.system(size: 22))
@@ -80,13 +78,12 @@ struct WelcomeView: View {
                 }
             }
         }
-        .navigationViewStyle(.stack)
-        .sheet(isPresented: $showAccount) {
-            AccountView()
+        .sheet(isPresented: $navigation.showAccount) {
+            AccountView(navigation: navigation)
         }
         .onOpenURL { url in
-            if url.host == "account" {
-                showAccount = true
+            if let link = DeepLink(url: url) {
+                navigation.open(link, orderManager: orderManager)
             }
         }
     }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allergen Guide - Milliways</title>
+<link rel="stylesheet" href="milliways.css">
+</head>
+<body>
+<h1>Allergen Guide</h1>
+<p>Every dish on the Milliways menu, with the allergens it contains. Tell your waiter about any allergy before you order.</p>
+
+<section aria-labelledby="filter-heading">
+  <h2 id="filter-heading">Find a dish</h2>
+  <label for="search">Search dishes</label>
+  <input id="search" type="search" placeholder="Dish name" autocomplete="off">
+
+  <fieldset>
+    <legend>Hide dishes that contain</legend>
+    <label><input type="checkbox" id="hide-gluten" value="gluten"> Gluten</label>
+    <label><input type="checkbox" id="hide-dairy" value="dairy"> Dairy</label>
+    <label><input type="checkbox" id="hide-shellfish" value="shellfish"> Shellfish</label>
+    <label><input type="checkbox" id="hide-nuts" value="nuts"> Nuts</label>
+  </fieldset>
+
+  <p id="result-count" role="status" data-testid="result-count"></p>
+  <ul id="dishes"></ul>
+</section>
+
+<section aria-labelledby="updates-heading">
+  <h2 id="updates-heading">Menu updates</h2>
+  <p>Recipes change. We can email you when the allergens of a dish change.</p>
+  <form id="notify-form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="off" autocapitalize="off">
+    <button type="submit">Notify me</button>
+  </form>
+  <p id="notify-result" role="status" data-testid="notify-result"></p>
+</section>
+
+<nav aria-label="More">
+  <a id="nutrition-link" href="nutrition.html">Nutrition facts</a>
+  <a id="website-link" href="https://mobilenext.ai">Visit our website</a>
+</nav>
+
+<script>
+var dishes = [
+  { name: 'Ameglian Major Cow', allergens: [] },
+  { name: 'Green Salad', allergens: ['nuts'] },
+  { name: 'Soup of the Day', allergens: ['gluten', 'dairy'] },
+  { name: 'Quantum Shrimp Cascade', allergens: ['shellfish'] },
+  { name: 'Krikkit Fried Logic', allergens: ['gluten', 'dairy'] },
+  { name: 'Pan Galactic Gargle Blaster', allergens: [] },
+  { name: 'Water', allergens: [] },
+  { name: 'Coffee', allergens: [] },
+  { name: 'Infinite Improbability Float', allergens: ['dairy', 'nuts'] },
+  { name: 'Dark Matter Martini', allergens: [] }
+];
+
+var search = document.getElementById('search');
+var checkboxes = document.querySelectorAll('fieldset input[type=checkbox]');
+var list = document.getElementById('dishes');
+var resultCount = document.getElementById('result-count');
+
+function hiddenAllergens() {
+  var hidden = [];
+  checkboxes.forEach(function (checkbox) {
+    if (checkbox.checked) {
+      hidden.push(checkbox.value);
+    }
+  });
+  return hidden;
+}
+
+function isShown(dish, query, hidden) {
+  if (dish.name.toLowerCase().indexOf(query) === -1) {
+    return false;
+  }
+  return !dish.allergens.some(function (allergen) {
+    return hidden.indexOf(allergen) !== -1;
+  });
+}
+
+function renderDishes() {
+  var query = search.value.trim().toLowerCase();
+  var hidden = hiddenAllergens();
+  var shown = dishes.filter(function (dish) {
+    return isShown(dish, query, hidden);
+  });
+
+  list.textContent = '';
+  shown.forEach(function (dish) {
+    var item = document.createElement('li');
+    item.setAttribute('data-testid', 'dish');
+    var name = document.createElement('strong');
+    name.textContent = dish.name;
+    var allergens = document.createElement('span');
+    allergens.textContent = dish.allergens.length > 0 ? 'Contains ' + dish.allergens.join(', ') : 'No listed allergens';
+    item.appendChild(name);
+    item.appendChild(allergens);
+    list.appendChild(item);
+  });
+  resultCount.textContent = 'Showing ' + shown.length + ' of ' + dishes.length + ' dishes';
+}
+
+search.addEventListener('input', renderDishes);
+checkboxes.forEach(function (checkbox) {
+  checkbox.addEventListener('change', renderDishes);
+});
+renderDishes();
+
+document.getElementById('notify-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  var email = document.getElementById('email').value.trim();
+  var result = document.getElementById('notify-result');
+  // nothing is sent anywhere: this page is bundled with the app and works offline
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    result.textContent = 'We will email ' + email + ' when the menu changes.';
+    result.className = 'success';
+  } else {
+    result.textContent = 'Enter a valid email address';
+    result.className = 'error';
+  }
+});
+</script>
+</body>
+</html>

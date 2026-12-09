@@ -24,9 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,11 +39,9 @@ import com.mobilenext.Milliways.ui.theme.MilliwaysOrange
 @Composable
 fun WelcomeScreen(
     orderManager: OrderManager,
-    openAccount: Boolean,
+    onOpenAccount: () -> Unit,
     onNewOrder: () -> Unit
 ) {
-    var showAccount by remember { mutableStateOf(openAccount) }
-
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(R.drawable.hero_background),
@@ -104,7 +99,7 @@ fun WelcomeScreen(
         }
 
         IconButton(
-            onClick = { showAccount = true },
+            onClick = onOpenAccount,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 48.dp, end = 12.dp)
@@ -116,9 +111,5 @@ fun WelcomeScreen(
                 modifier = Modifier.padding(4.dp)
             )
         }
-    }
-
-    if (showAccount) {
-        AccountDialog(onDismiss = { showAccount = false })
     }
 }

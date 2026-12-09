@@ -55,10 +55,11 @@ import com.mobilenext.Milliways.ui.theme.MilliwaysOrange
 @Composable
 fun MenuItemDetailDialog(
     item: MenuItem,
+    initialQuantity: Int = 1,
     onDismiss: () -> Unit,
     onAddToOrder: (quantity: Int) -> Unit
 ) {
-    var quantity by remember { mutableIntStateOf(1) }
+    var quantity by remember { mutableIntStateOf(initialQuantity) }
     var showAgeCheck by remember { mutableStateOf(false) }
 
     Dialog(

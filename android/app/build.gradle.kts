@@ -40,6 +40,12 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        getByName("main") {
+            // the in-app web pages are shared with the iOS app
+            assets.srcDir("../../web")
+        }
+    }
 }
 
 dependencies {
