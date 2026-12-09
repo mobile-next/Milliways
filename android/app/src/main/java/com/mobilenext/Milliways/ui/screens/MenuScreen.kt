@@ -23,10 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +31,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mobilenext.Milliways.model.MenuItem
 import com.mobilenext.Milliways.model.OrderManager
 import com.mobilenext.Milliways.model.formatPrice
 import com.mobilenext.Milliways.ui.theme.MilliwaysBlue
@@ -44,11 +40,10 @@ import com.mobilenext.Milliways.ui.theme.MilliwaysRed
 @Composable
 fun MenuScreen(
     orderManager: OrderManager,
+    navigation: AppNavigation,
     onBack: () -> Unit,
     onViewOrder: () -> Unit
 ) {
-    var selectedItem by remember { mutableStateOf<MenuItem?>(null) }
-
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Top bar
@@ -109,7 +104,7 @@ fun MenuScreen(
                     }
                     items(section.items) { menuItem ->
                         Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                            MenuItemCard(item = menuItem, onClick = { selectedItem = menuItem })
+                            MenuItemCard(item = menuItem, onClick = { navigation.selection = MenuSelection(menuItem) })
                         }
                     }
                 }
@@ -142,14 +137,18 @@ fun MenuScreen(
         }
     }
 
-    selectedItem?.let { item ->
-        MenuItemDetailDialog(
-            item = item,
-            onDismiss = { selectedItem = null },
-            onAddToOrder = { quantity ->
-                orderManager.addItem(item, quantity)
-                selectedItem = null
-            }
-        )
+    navigation.selection?.let { selection ->
+        // a link to another dish, or to another quantity, starts the dialog over
+        key(selection) {
+            MenuItemDetailDialog(
+                item = selection.item,
+                initialQuantity = selection.quantity,
+                onDismiss = { navigation.selection = null },
+                onAddToOrder = { quantity ->
+                    orderManager.addItem(selection.item, quantity)
+                    navigation.selection = null
+                }
+            )
+        }
     }
 }

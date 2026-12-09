@@ -22,6 +22,8 @@ val drinks = listOf(
     MenuItem(name = "Dark Matter Martini", description = "So dense it distorts the glass around it; one sip and your hangover develops before you finish drinking", price = 5.75, color = Color(0xFF000000), imageRes = R.drawable.dark_matter_martini)
 )
 
+val allMenuItems = mainDishes + drinks
+
 val menuSections = listOf(
     MenuSection("MAIN DISHES", mainDishes),
     MenuSection("DRINKS", drinks)

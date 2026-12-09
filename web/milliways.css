@@ -1,0 +1,126 @@
+:root {
+  color-scheme: light dark;
+  --accent: #ff9500;
+  --muted: #6b6b70;
+  --line: rgba(128, 128, 128, 0.3);
+}
+
+body {
+  font: 17px/1.45 -apple-system, system-ui, Roboto, sans-serif;
+  margin: 0;
+  padding: 16px 20px 40px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 28px 0 8px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+input[type=search],
+input[type=email] {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 8px 12px;
+}
+
+fieldset label {
+  font-weight: normal;
+  padding: 6px 0;
+  margin: 0;
+}
+
+input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 8px;
+  accent-color: var(--accent);
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 20px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+li span,
+#result-count {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.success {
+  color: #248a3d;
+}
+
+.error {
+  color: #d70015;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+td:last-child,
+th:last-child {
+  text-align: right;
+}
+
+nav {
+  margin-top: 28px;
+}
+
+nav a {
+  display: block;
+  padding: 10px 0;
+  color: var(--accent);
+  font-weight: 600;
+}

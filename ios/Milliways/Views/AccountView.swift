@@ -12,7 +12,11 @@ struct PastOrder: Identifiable {
 }
 
 struct AccountView: View {
+    static let websiteURL = URL(string: "https://mobilenext.ai")!
+
+    @ObservedObject var navigation: AppNavigation
     @Environment(\.dismiss) var dismiss
+    @Environment(\.openURL) var openURL
     @AppStorage("profile.name") private var savedName = "Glorpax"
 
     let pastOrders = [
@@ -52,6 +56,21 @@ struct AccountView: View {
                     NavigationLink("README") {
                         ReadmeView()
                     }
+                    NavigationLink("Allergen Guide", isActive: $navigation.showAllergens) {
+                        AllergensView()
+                    }
+                    .accessibilityIdentifier("allergen-guide")
+                    Button(action: { openURL(Self.websiteURL) }) {
+                        HStack {
+                            Text("Visit our website")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("visit-website")
                 }
 
                 // Stats

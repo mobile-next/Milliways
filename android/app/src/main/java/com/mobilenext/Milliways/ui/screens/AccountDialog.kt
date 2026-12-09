@@ -32,12 +32,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,12 +60,11 @@ private val pastOrders = listOf(
     PastOrder("Oct 12, 2065", 112.00)
 )
 
-private enum class AccountPage { ACCOUNT, EDIT_PROFILE, README }
+private const val WEBSITE_URL = "https://mobilenext.ai"
 
 @Composable
-fun AccountDialog(onDismiss: () -> Unit) {
+fun AccountDialog(page: AccountPage, onNavigate: (AccountPage) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var page by remember { mutableStateOf(AccountPage.ACCOUNT) }
     var name by remember { mutableStateOf(savedProfileName(context)) }
 
     Dialog(
@@ -68,31 +72,37 @@ fun AccountDialog(onDismiss: () -> Unit) {
             if (page == AccountPage.ACCOUNT) {
                 onDismiss()
             } else {
-                page = AccountPage.ACCOUNT
+                onNavigate(AccountPage.ACCOUNT)
             }
         },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         when (page) {
             AccountPage.EDIT_PROFILE -> EditProfileScreen(
-                onBack = { page = AccountPage.ACCOUNT },
+                onBack = { onNavigate(AccountPage.ACCOUNT) },
                 onSaved = {
                     name = savedProfileName(context)
-                    page = AccountPage.ACCOUNT
+                    onNavigate(AccountPage.ACCOUNT)
                 }
             )
-            AccountPage.README -> ReadmeScreen(onBack = { page = AccountPage.ACCOUNT })
-            AccountPage.ACCOUNT -> AccountPageContent(name, onDismiss, onNavigate = { page = it })
+            AccountPage.README -> ReadmeScreen(onBack = { onNavigate(AccountPage.ACCOUNT) })
+            AccountPage.ALLERGENS -> AllergensScreen(onBack = { onNavigate(AccountPage.ACCOUNT) })
+            AccountPage.ACCOUNT -> AccountPageContent(name, onDismiss, onNavigate)
         }
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AccountPageContent(name: String, onDismiss: () -> Unit, onNavigate: (AccountPage) -> Unit) {
+    val uriHandler = LocalUriHandler.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            // dialogs are their own window, so expose test tags as resource ids here too
+            .semantics { testTagsAsResourceId = true }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -135,6 +145,10 @@ private fun AccountPageContent(name: String, onDismiss: () -> Unit, onNavigate: 
                 HorizontalDivider()
                 AccountLink("README") { onNavigate(AccountPage.README) }
                 HorizontalDivider()
+                AccountLink("Allergen Guide", Modifier.testTag("allergen-guide")) { onNavigate(AccountPage.ALLERGENS) }
+                HorizontalDivider()
+                AccountLink("Visit our website", Modifier.testTag("visit-website")) { uriHandler.openUri(WEBSITE_URL) }
+                HorizontalDivider()
             }
             item {
                 Row(
@@ -175,10 +189,10 @@ private fun AccountPageContent(name: String, onDismiss: () -> Unit, onNavigate: 
 }
 
 @Composable
-private fun AccountLink(title: String, onClick: () -> Unit) {
+private fun AccountLink(title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(16.dp)
