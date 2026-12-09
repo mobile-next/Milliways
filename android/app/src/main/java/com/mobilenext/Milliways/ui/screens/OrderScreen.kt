@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,12 +66,16 @@ fun OrderScreen(
 ) {
     var couponCode by remember { mutableStateOf("") }
     var couponError by remember { mutableStateOf<String?>(null) }
+    var showKitchenNotePrompt by remember { mutableStateOf(false) }
+    val kitchenNoteButtonTitle =
+        if (orderManager.kitchenNote == null) "Add a note for the kitchen" else "Edit note for the kitchen"
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MilliwaysGroupedBackground)
             .imePadding()
+            .semantics { testTagsAsResourceId = true }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -174,6 +183,19 @@ fun OrderScreen(
                     }
                 }
 
+                orderManager.kitchenNote?.let { kitchenNote ->
+                    item {
+                        Text(
+                            "Note: $kitchenNote",
+                            color = MilliwaysGreen,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .testTag("kitchen-note-value")
+                        )
+                    }
+                }
+
                 if (orderManager.couponDiscount > 0) {
                     item {
                         Row(
@@ -201,6 +223,13 @@ fun OrderScreen(
                         )
                     }
                 }
+            }
+
+            TextButton(
+                onClick = { showKitchenNotePrompt = true },
+                modifier = Modifier.padding(horizontal = 4.dp).testTag("kitchen-note-button")
+            ) {
+                Text(kitchenNoteButtonTitle)
             }
 
             if (orderManager.appliedCouponCode == null) {
@@ -252,4 +281,52 @@ fun OrderScreen(
             }
         }
     }
+
+    if (showKitchenNotePrompt) {
+        KitchenNotePrompt(
+            initialNote = orderManager.kitchenNote ?: "",
+            onSave = { note ->
+                orderManager.saveKitchenNote(note)
+                showKitchenNotePrompt = false
+            },
+            onDismiss = { showKitchenNotePrompt = false }
+        )
+    }
+}
+
+@Composable
+private fun KitchenNotePrompt(
+    initialNote: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var note by remember { mutableStateOf(initialNote) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Note for the kitchen") },
+        text = {
+            // dialogs are their own window, so expose test tags as resource ids here too
+            Column(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                Text("The chef reads every note.")
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    placeholder = { Text("No onions, extra towel") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("kitchen-note-input")
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(note) }) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

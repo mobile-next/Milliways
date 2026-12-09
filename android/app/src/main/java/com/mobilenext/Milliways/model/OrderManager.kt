@@ -21,6 +21,8 @@ class OrderManager {
         private set
     var appliedCouponCode: String? by mutableStateOf(null)
         private set
+    var kitchenNote: String? by mutableStateOf(null)
+        private set
 
     val totalPrice: Double get() = items.sumOf { it.totalPrice }
 
@@ -44,9 +46,15 @@ class OrderManager {
         return true
     }
 
+    // An empty note removes it
+    fun saveKitchenNote(note: String) {
+        kitchenNote = note.trim().ifEmpty { null }
+    }
+
     fun clearOrder() {
         items.clear()
         couponDiscount = 0.0
         appliedCouponCode = null
+        kitchenNote = null
     }
 }

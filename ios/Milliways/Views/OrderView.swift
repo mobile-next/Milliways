@@ -14,6 +14,12 @@ struct OrderView: View {
     @State private var showDelivery = false
     @State private var couponCode = ""
     @State private var couponError: String? = nil
+    @State private var showKitchenNotePrompt = false
+    @State private var kitchenNoteDraft = ""
+
+    private var kitchenNoteButtonTitle: String {
+        orderManager.kitchenNote == nil ? "Add a note for the kitchen" : "Edit note for the kitchen"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,6 +86,14 @@ struct OrderView: View {
                         }
                     }
 
+                    if let kitchenNote = orderManager.kitchenNote {
+                        Text("Note: \(kitchenNote)")
+                            .font(.subheadline)
+                            .foregroundColor(.green)
+                            .accessibilityIdentifier("kitchen-note-value")
+                            .listRowBackground(Color(.systemGroupedBackground))
+                    }
+
                     if orderManager.couponDiscount > 0 {
                         HStack {
                             Text("Coupon \(orderManager.appliedCouponCode ?? "")")
@@ -104,6 +118,15 @@ struct OrderView: View {
                     .listRowBackground(Color(.systemGroupedBackground))
                 }
                 .listStyle(.plain)
+
+                Button(kitchenNoteButtonTitle) {
+                    kitchenNoteDraft = orderManager.kitchenNote ?? ""
+                    showKitchenNotePrompt = true
+                }
+                .accessibilityIdentifier("kitchen-note-button")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding([.horizontal, .top])
+                .background(Color(.systemGroupedBackground))
 
                 if orderManager.appliedCouponCode == nil {
                     VStack(alignment: .leading, spacing: 4) {
@@ -154,6 +177,17 @@ struct OrderView: View {
         .navigationTitle("Your Order")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(false)
+        .alert("Note for the kitchen", isPresented: $showKitchenNotePrompt) {
+            // the system alert drops this identifier; kept so it matches Android if SwiftUI starts honouring it
+            TextField("No onions, extra towel", text: $kitchenNoteDraft)
+                .accessibilityIdentifier("kitchen-note-input")
+            Button("Cancel", role: .cancel) {}
+            Button("Save") {
+                orderManager.saveKitchenNote(kitchenNoteDraft)
+            }
+        } message: {
+            Text("The chef reads every note.")
+        }
         .fullScreenCover(isPresented: $showDelivery, onDismiss: {
             orderManager.clearOrder()
         }) {
