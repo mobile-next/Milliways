@@ -8,6 +8,8 @@
 import { test, expect } from '@mobilewright/test';
 import type { Device } from '@mobilewright/core';
 
+type DeviceTarget = { platform: string | undefined; deviceType: string | undefined };
+
 const BROWSERS = ['com.apple.mobilesafari', 'com.android.chrome'];
 
 // the browser takes a moment to come to the front after the tap
@@ -59,7 +61,12 @@ test('Visit our website opens the browser', async ({ device, screen }) => {
   await waitForBrowserInForeground(device);
 });
 
-test('the allergen guide links to the nutrition facts page', async ({ device, screen }) => {
+function requireIOSSimulatorForWebView({ platform, deviceType }: DeviceTarget) {
+  test.skip(platform !== 'ios' || deviceType !== 'simulator', 'These WebView examples require the iOS simulator');
+}
+
+test('the allergen guide links to the nutrition facts page', async ({ device, screen, platform, deviceType }) => {
+  requireIOSSimulatorForWebView({ platform, deviceType });
   await device.openUrl('milliways://allergens');
   const page = await screen.getByWebView().page();
 
@@ -68,7 +75,8 @@ test('the allergen guide links to the nutrition facts page', async ({ device, sc
   await expect(page.getByRole('heading', { name: 'Nutrition Facts' })).toBeVisible();
 });
 
-test('the allergen guide is a web page that filters dishes', async ({ device, screen }) => {
+test('the allergen guide is a web page that filters dishes', async ({ device, screen, platform, deviceType }) => {
+  requireIOSSimulatorForWebView({ platform, deviceType });
   await device.openUrl('milliways://allergens');
   const page = await screen.getByWebView().page();
 

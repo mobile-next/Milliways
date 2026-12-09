@@ -35,7 +35,7 @@ struct MenuView: View {
                                 ForEach(section.items) { item in
                                     MenuItemCard(item: item)
                                         .onTapGesture {
-                                            navigation.selection = MenuSelection(item: item)
+                                            navigation.sheet = .dish(item, quantity: 1)
                                         }
                                         .padding(.horizontal)
                                 }
@@ -110,9 +110,6 @@ struct MenuView: View {
                     }
                 }
             }
-        }
-        .sheet(item: $navigation.selection) { selection in
-            MenuItemDetailView(item: selection.item, orderManager: orderManager, quantity: selection.quantity)
         }
     }
 }

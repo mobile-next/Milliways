@@ -69,7 +69,7 @@ struct WelcomeView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
-                        navigation.showAccount = true
+                        navigation.sheet = .account()
                     }) {
                         Image(systemName: "person.circle")
                             .font(.system(size: 22))
@@ -78,8 +78,13 @@ struct WelcomeView: View {
                 }
             }
         }
-        .sheet(isPresented: $navigation.showAccount) {
-            AccountView(navigation: navigation)
+        .sheet(item: $navigation.sheet) { sheet in
+            switch sheet {
+            case .dish(let item, let quantity):
+                MenuItemDetailView(item: item, orderManager: orderManager, quantity: quantity)
+            case .account(let initialPage):
+                AccountView(initialPage: initialPage)
+            }
         }
         .onOpenURL { url in
             if let link = DeepLink(url: url) {
