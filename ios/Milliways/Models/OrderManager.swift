@@ -22,6 +22,7 @@ class OrderManager: ObservableObject {
     @Published var items: [OrderItem] = []
     @Published var couponDiscount: Double = 0
     @Published var appliedCouponCode: String? = nil
+    @Published private(set) var kitchenNote: String? = nil
 
     var totalPrice: Double {
         items.reduce(0) { $0 + $1.totalPrice }
@@ -52,9 +53,16 @@ class OrderManager: ObservableObject {
         return true
     }
 
+    // An empty note removes it
+    func saveKitchenNote(_ note: String) {
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        kitchenNote = trimmed.isEmpty ? nil : trimmed
+    }
+
     func clearOrder() {
         items.removeAll()
         couponDiscount = 0
         appliedCouponCode = nil
+        kitchenNote = nil
     }
 }
