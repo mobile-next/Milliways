@@ -21,6 +21,12 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var state: LocationState = .idle
     @Published var lastLocation: CLLocation?
     private let manager = CLLocationManager()
+    // false asks for one location; true keeps reporting new ones until stop()
+    private let keepsUpdating: Bool
+
+    var isDenied: Bool {
+        manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted
+    }
 
     var isAtGroomLake: Bool {
         guard let lastLocation else {
@@ -29,7 +35,8 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
         return lastLocation.distance(from: Self.groomLake) <= Self.groomLakeRadiusMeters
     }
 
-    override init() {
+    init(keepsUpdating: Bool = false) {
+        self.keepsUpdating = keepsUpdating
         super.init()
         manager.delegate = self
     }
@@ -37,7 +44,20 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
     func fetch() {
         state = .locating
         manager.requestWhenInUseAuthorization()
-        manager.requestLocation()
+        requestLocation()
+    }
+
+    // only needed when keepsUpdating is true; a single request ends by itself
+    func stop() {
+        manager.stopUpdatingLocation()
+    }
+
+    private func requestLocation() {
+        if keepsUpdating {
+            manager.startUpdatingLocation()
+        } else {
+            manager.requestLocation()
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -50,6 +70,10 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
         if manager.authorizationStatus == .notDetermined {
             return
         }
+        // continuous updates report this while they keep trying for a first location
+        if keepsUpdating && (error as? CLError)?.code == .locationUnknown {
+            return
+        }
         state = .failed
     }
 
@@ -59,7 +83,7 @@ class LocationFetcher: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
-            manager.requestLocation()
+            requestLocation()
         case .denied, .restricted:
             state = .failed
         default:

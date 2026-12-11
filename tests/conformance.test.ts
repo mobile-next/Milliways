@@ -993,7 +993,7 @@ test.describe('dialogs', () => {
     const prompt = await permissionPrompt;
     expect(prompt.type()).toBe('permission');
     expect(prompt.isSystem()).toBe(true);
-    expect(prompt.message()).toBe('Milliways uses your location to plan delivery across the galaxy.');
+    expect(prompt.message()).toBe('Milliways uses your location to plan delivery and find the nearest restaurant. It stays on your device.');
     await prompt.dismiss();
     await expect(screen.getByText("Couldn't get your location")).toBeVisible();
   });
