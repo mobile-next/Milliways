@@ -11,10 +11,16 @@ struct PastOrder: Identifiable {
     let total: Double
 }
 
+enum AccountPage: String {
+    case editProfile
+    case readme
+    case allergens
+}
+
 struct AccountView: View {
     static let websiteURL = URL(string: "https://mobilenext.ai")!
 
-    @ObservedObject var navigation: AppNavigation
+    @State private var path: [AccountPage]
     @Environment(\.dismiss) var dismiss
     @Environment(\.openURL) var openURL
     @AppStorage("profile.name") private var savedName = "Glorpax"
@@ -25,8 +31,12 @@ struct AccountView: View {
         PastOrder(date: "Oct 12, 2065", total: 112.00)
     ]
 
+    init(initialPage: AccountPage? = nil) {
+        _path = State(initialValue: initialPage.map { [$0] } ?? [])
+    }
+
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $path) {
             List {
                 // Profile header
                 Section {
@@ -50,15 +60,9 @@ struct AccountView: View {
                     }
                     .padding(.vertical, 8)
 
-                    NavigationLink("Edit Profile") {
-                        EditProfileView()
-                    }
-                    NavigationLink("README") {
-                        ReadmeView()
-                    }
-                    NavigationLink("Allergen Guide", isActive: $navigation.showAllergens) {
-                        AllergensView()
-                    }
+                    NavigationLink("Edit Profile", value: AccountPage.editProfile)
+                    NavigationLink("README", value: AccountPage.readme)
+                    NavigationLink("Allergen Guide", value: AccountPage.allergens)
                     .accessibilityIdentifier("allergen-guide")
                     Button(action: { openURL(Self.websiteURL) }) {
                         HStack {
@@ -133,6 +137,13 @@ struct AccountView: View {
                         }
                         .padding(.vertical, 4)
                     }
+                }
+            }
+            .navigationDestination(for: AccountPage.self) { page in
+                switch page {
+                case .editProfile: EditProfileView()
+                case .readme: ReadmeView()
+                case .allergens: AllergensView()
                 }
             }
             .navigationTitle("My Account")

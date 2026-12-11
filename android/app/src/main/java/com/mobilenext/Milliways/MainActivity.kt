@@ -184,6 +184,8 @@ class MainActivity : ComponentActivity() {
 
     // Leaves the menu on top, with Welcome under it
     private fun NavHostController.showMenu(orderManager: OrderManager) {
+        if (currentDestination?.route == ROUTE_MENU) return
+
         // leaving the delivery screen ends that order, as its Close button does
         if (currentDestination?.route == ROUTE_DELIVERY) {
             orderManager.clearOrder()
