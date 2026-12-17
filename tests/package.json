@@ -9,7 +9,6 @@
     "test:simulator": "npm run test -- --project ios-simulator",
     "test:conformance": "CONFORMANCE=1 npm run test -- --project ios-simulator",
     "test:mobilenext": "PROVIDER=mobilenext npm run test -- --project ios",
-    "test:browserstack": "PROVIDER=browserstack npm run test -- --project ios",
     "test:saucelabs": "PROVIDER=saucelabs npm run test -- --project ios",
     "test:testingbot": "PROVIDER=testingbot npm run test -- --project ios"
   },
@@ -17,10 +16,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@mobilewright/test": "^0.0.70",
-    "mobilewright": "^0.0.70"
-  },
-  "devDependencies": {
-    "@browserstack/mobilewright": "^0.1.1"
+    "@mobilewright/test": "^1.3.0",
+    "mobilewright": "^1.3.0"
   }
 }
