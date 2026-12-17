@@ -50,7 +50,8 @@ test('a link opens the order when the app is not running', async ({ device, scre
 test('a link opens the account', async ({ device, screen }) => {
   await device.openUrl('milliways://account');
   await expect(screen.getByText('My Account')).toBeVisible();
-  await expect(screen.getByText('Past Orders')).toBeVisible();
+  // an iOS section header reads in capitals, PAST ORDERS
+  await expect(screen.getByText(/past orders/i)).toBeVisible();
 });
 
 test('Visit our website opens the browser', async ({ device, screen }) => {
