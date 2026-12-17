@@ -17,10 +17,17 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@mobilewright/test": "^0.0.70",
-    "mobilewright": "^0.0.70"
+    "@mobilewright/test": "^1.2.0",
+    "mobilewright": "^1.2.0"
   },
   "devDependencies": {
     "@browserstack/mobilewright": "^0.1.1"
+  },
+  "overrides": {
+    "@browserstack/mobilewright": {
+      "mobilewright": "$mobilewright",
+      "@mobilewright/core": "1.2.0",
+      "@mobilewright/protocol": "1.2.0"
+    }
   }
 }
