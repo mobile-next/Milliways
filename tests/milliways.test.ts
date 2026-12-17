@@ -50,18 +50,18 @@ async function relaunchAppWithCleanData(device: Device, bundleId: string) {
   await device.launchApp(bundleId);
 }
 
-// tapping "Use my location" asks for permission first; returns that prompt, still open
-async function askForMyLocation(screen: Screen): Promise<Dialog> {
-  const permissionPrompt = screen.waitForEvent('dialog');
+// taps "Use my location", accepts the permission prompt it brings up, and returns that prompt and
+// the alert the app shows next. A waitForEvent started before accept() would return the prompt
+// itself, still on screen, so the prompt is answered by a one-time listener instead
+async function allowMyLocation(screen: Screen): Promise<{ permissionPrompt: Dialog; deliveryAlert: Dialog }> {
+  let permissionPrompt: Dialog | undefined;
+  screen.once('dialog', async (dialog) => {
+    permissionPrompt = dialog;
+    await dialog.accept();
+  });
   await screen.getByText('Use my location').tap();
-  return permissionPrompt;
-}
-
-// accepts the permission prompt and returns the alert the app shows next
-async function allowLocationAndGetDeliveryAlert(screen: Screen, permissionPrompt: Dialog): Promise<Dialog> {
-  const deliveryAlert = screen.waitForEvent('dialog');
-  await permissionPrompt.accept();
-  return deliveryAlert;
+  const deliveryAlert = await screen.waitForEvent('dialog', (dialog) => dialog.title() !== permissionPrompt?.title());
+  return { permissionPrompt: permissionPrompt!, deliveryAlert };
 }
 
 test('order a meal, get it delivered, and start over with an empty cart', async ({ screen }) => {
@@ -159,12 +159,11 @@ test('delivering anywhere on Earth warns that couriers are busy', async ({ scree
   await device.setGeolocation(LONDON);
   await openEditProfile(screen);
 
-  const permissionPrompt = await askForMyLocation(screen);
+  const { permissionPrompt, deliveryAlert: alert } = await allowMyLocation(screen);
   expect(permissionPrompt.type()).toBe('permission');
   expect(permissionPrompt.title()).toBe('Allow “Milliways” to use your location?');
   expect(permissionPrompt.buttons()).toEqual(['Allow Once', 'Allow While Using App', 'Don’t Allow']);
 
-  const alert = await allowLocationAndGetDeliveryAlert(screen, permissionPrompt);
   expect(alert.title()).toBe('Delivering to Earth');
   expect(alert.message()).toBe('Delivering to Earth might take more time than usual, our couriers are busy');
   await alert.accept();
@@ -177,7 +176,6 @@ test('delivering to Groom Lake comes with a happy hour', async ({ screen, device
   await device.setGeolocation(GROOM_LAKE);
   await openEditProfile(screen);
 
-  const permissionPrompt = await askForMyLocation(screen);
-  const alert = await allowLocationAndGetDeliveryAlert(screen, permissionPrompt);
+  const { deliveryAlert: alert } = await allowMyLocation(screen);
   expect(alert.title()).toBe('Groom Lake Happy Hour!');
 });
