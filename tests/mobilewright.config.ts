@@ -1,7 +1,8 @@
 import { defineConfig, type MobilewrightConfig } from 'mobilewright';
 import { MobileNextDriver } from '@mobilewright/driver-mobilenext';
 import { MobilecliDriver } from '@mobilewright/driver-mobilecli';
-import { browserStackDriver } from '@browserstack/mobilewright';
+// @browserstack/mobilewright supports mobilewright <0.1.0 only; restore when it supports 1.x
+// import { browserStackDriver } from '@browserstack/mobilewright';
 import { resolve } from 'node:path';
 
 function requireEnv(names: Array<string>) {
@@ -72,10 +73,10 @@ switch (provider) {
   config.driver = new MobileNextDriver({});
   break;
 
-  case 'browserstack':
-  requireEnv(['BROWSERSTACK_USERNAME', 'BROWSERSTACK_ACCESS_KEY']);
-  config.driver = new browserStackDriver({});
-  break;
+  // case 'browserstack':
+  // requireEnv(['BROWSERSTACK_USERNAME', 'BROWSERSTACK_ACCESS_KEY']);
+  // config.driver = new browserStackDriver({});
+  // break;
 
   case 'mobilecli':
   // default driver, local only. MOBILECLI_PATH points at a custom mobilecli binary (e.g. a dev build)
