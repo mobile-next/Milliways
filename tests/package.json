@@ -15,7 +15,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "devDependencies": {
+  "dependencies": {
     "@mobilewright/test": "^1.4.0",
     "mobilewright": "^1.4.0"
   }
