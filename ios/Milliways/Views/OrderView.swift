@@ -13,7 +13,6 @@ struct OrderView: View {
     @Environment(\.dismiss) var dismiss
     @State private var showDelivery = false
     @State private var couponCode = ""
-    @State private var couponError: String? = nil
     @State private var showKitchenNotePrompt = false
     @State private var kitchenNoteDraft = ""
 
@@ -137,16 +136,12 @@ struct OrderView: View {
                                 .textInputAutocapitalization(.characters)
                                 .accessibilityLabel("Coupon code")
                             Button("Apply") {
-                                if orderManager.applyCoupon(couponCode) {
-                                    couponCode = ""
-                                    couponError = nil
-                                } else {
-                                    couponError = "Invalid coupon code"
-                                }
+                                orderManager.applyCoupon(couponCode)
                             }
                             .buttonStyle(.borderedProminent)
+                            .disabled(orderManager.isCheckingCoupon)
                         }
-                        if let error = couponError {
+                        if let error = orderManager.couponError {
                             Text(error)
                                 .font(.caption)
                                 .foregroundColor(.red)
@@ -157,7 +152,7 @@ struct OrderView: View {
                 }
 
                 Button(action: {
-                    let cents = UInt(orderManager.finalTotal * 100)
+                    let cents = UInt(orderManager.finalTotalInCents)
                     print("Processing payment of \(cents) cents")
                     showDelivery = true
                 }) {
@@ -166,11 +161,17 @@ struct OrderView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.green)
+                        .background(orderManager.isCheckingCoupon ? Color.gray : Color.green)
                         .cornerRadius(12)
                 }
+                .disabled(orderManager.isCheckingCoupon)
                 .padding()
                 .background(Color(.systemGroupedBackground))
+            }
+        }
+        .onChange(of: orderManager.appliedCouponCode) { _, code in
+            if code != nil {
+                couponCode = ""
             }
         }
         .background(Color(.systemGroupedBackground))

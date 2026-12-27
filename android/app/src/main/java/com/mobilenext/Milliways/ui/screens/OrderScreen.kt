@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -48,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobilenext.Milliways.model.OrderManager
@@ -65,7 +67,6 @@ fun OrderScreen(
     onPlaceOrder: () -> Unit
 ) {
     var couponCode by remember { mutableStateOf("") }
-    var couponError by remember { mutableStateOf<String?>(null) }
     var showKitchenNotePrompt by remember { mutableStateOf(false) }
     val kitchenNoteButtonTitle =
         if (orderManager.kitchenNote == null) "Add a note for the kitchen" else "Edit note for the kitchen"
@@ -237,26 +238,21 @@ fun OrderScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = couponCode,
-                            onValueChange = { couponCode = it.uppercase() },
+                            onValueChange = { couponCode = it },
                             label = { Text("Coupon code") },
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         Button(
-                            onClick = {
-                                if (orderManager.applyCoupon(couponCode)) {
-                                    couponCode = ""
-                                    couponError = null
-                                } else {
-                                    couponError = "Invalid coupon code"
-                                }
-                            },
+                            onClick = { orderManager.applyCoupon(couponCode) },
+                            enabled = !orderManager.isCheckingCoupon,
                             modifier = Modifier.padding(start = 8.dp)
                         ) {
                             Text("Apply")
                         }
                     }
-                    couponError?.let {
+                    orderManager.couponError?.let {
                         Text(it, color = MilliwaysRed, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -266,13 +262,14 @@ fun OrderScreen(
                 onClick = {
                     // Coupon discount is frozen at apply-time and can drive the total negative;
                     // placing an order in that state crashes, mirroring the iOS app's UInt trap.
-                    check(orderManager.finalTotal >= 0.0) {
+                    check(orderManager.finalTotalInCents >= 0) {
                         "Negative total: ${orderManager.finalTotal}"
                     }
-                    val cents = (orderManager.finalTotal * 100).toUInt()
+                    val cents = orderManager.finalTotalInCents
                     println("Processing payment of $cents cents")
                     onPlaceOrder()
                 },
+                enabled = !orderManager.isCheckingCoupon,
                 colors = ButtonDefaults.buttonColors(containerColor = MilliwaysGreen),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 40.dp).height(56.dp)
