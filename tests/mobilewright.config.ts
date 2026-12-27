@@ -56,6 +56,16 @@ const config: MobilewrightConfig = {
         installApps: ["../ios/build/Milliways-unsigned.ipa"],
       }
     },
+    {
+      // only this test runs on Android so far
+      name: "android-emulator",
+      testMatch: "network.test.ts",
+      use: {
+        platform: "android",
+        deviceType: "emulator",
+        installApps: ["../android/build/Milliways.apk"],
+      },
+    },
   ],
 
   // we want both list on screen, and an html directory
