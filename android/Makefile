@@ -1,11 +1,12 @@
 GRADLEW = ./gradlew
-APK_PATH = app/build/outputs/apk/release/Milliways.apk
+APK_PATH = build/Milliways.apk
 
 .PHONY: build lint clean
 
 build:
-	$(GRADLEW) assembleRelease
-	cp app/build/outputs/apk/release/app-release.apk $(APK_PATH)
+	$(GRADLEW) assembleDebug
+	mkdir -p $(dir $(APK_PATH))
+	cp app/build/outputs/apk/debug/app-debug.apk $(APK_PATH)
 	@echo "Created $(APK_PATH)"
 
 lint:
@@ -14,3 +15,4 @@ lint:
 
 clean:
 	$(GRADLEW) clean
+	rm -f $(APK_PATH)

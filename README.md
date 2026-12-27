@@ -39,7 +39,7 @@ This application contains intentionally placed bugs for testing purposes.
 make all       # Build everything: simulator zip, IPA, and APK
 make zip       # Build iOS app for simulator (zip)
 make ipa       # Build unsigned IPA
-make apk       # Build signed release APK (Milliways.apk)
+make apk       # Build debug APK (android/build/Milliways.apk)
 make clean     # Clean build artifacts
 ```
 
@@ -60,6 +60,14 @@ The app registers the `milliways://` scheme on both platforms.
 ```bash
 xcrun simctl openurl booted "milliways://menu/coffee?quantity=3"
 adb shell am start -a android.intent.action.VIEW -d "milliways://menu/coffee?quantity=3"
+```
+
+## Network
+
+Applying a coupon fetches `https://mobilewright.dev/samples/milliways/coupons/<CODE>.json`, with `URLSession` on iOS and OkHttp on Android, so it works as a target for network interception. `MARVIN` is the only coupon that exists.
+
+```json
+{ "name": "MARVIN", "description": "₭20 off your order", "percentOff": 0, "centsOff": 2000 }
 ```
 
 ## Web views
