@@ -115,6 +115,14 @@ struct OrderView: View {
                             .foregroundColor(orderManager.finalTotal < 0 ? .red : .primary)
                     }
                     .listRowBackground(Color(.systemGroupedBackground))
+
+                    if orderManager.finalTotalInCents == 0 {
+                        Text("Your order is free!")
+                            .font(.headline)
+                            .foregroundColor(.green)
+                            .frame(maxWidth: .infinity)
+                            .listRowBackground(Color(.systemGroupedBackground))
+                    }
                 }
                 .listStyle(.plain)
 

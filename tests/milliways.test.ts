@@ -115,6 +115,7 @@ test('only the MARVIN coupon gives a discount', async ({ screen }) => {
   await screen.getByText('Apply').tap();
   await expect(screen.getByText('-₭20.00')).toBeVisible();
   await expect(screen.getByText('₭15.00')).toBeVisible(); // 35 - 20
+  await expect(screen.getByText('Your order is free!')).toBeHidden();
 });
 
 test('menu scrolls down to the shipping disclaimer and back up', async ({ screen }) => {
