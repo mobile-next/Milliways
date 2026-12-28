@@ -13,12 +13,18 @@ function requireEnv(names: Array<string>) {
   }
 }
 
+// if environmet exists, we'll use another driver and allocate a device on the cloud otherwise we run it on a device locally with mobilecli
+const provider = process.env['PROVIDER'] || "mobilecli";
+
 const config: MobilewrightConfig = {
   // tests are in the current directory
   testDir: '.',
 
   // conformance suite is opt-in, run it with `npm run test:conformance`
-  ...(process.env['CONFORMANCE'] ? { testMatch: 'conformance.test.ts' } : { testIgnore: 'conformance.test.ts' }),
+  // network interception does not work on cloud devices yet
+  ...(process.env['CONFORMANCE']
+    ? { testMatch: 'conformance.test.ts' }
+    : { testIgnore: provider === 'mobilecli' ? 'conformance.test.ts' : ['conformance.test.ts', 'network.test.ts'] }),
 
   // if a test fails, don't try it again
   retries: 0,
@@ -75,8 +81,6 @@ const config: MobilewrightConfig = {
   ],
 };
 
-// if environmet exists, we'll use another driver and allocate a device on the cloud otherwise we run it on a device locally with mobilecli
-const provider = process.env['PROVIDER'] || "mobilecli";
 switch (provider) {
   case 'mobilenext':
   requireEnv(['MOBILENEXT_API_KEY']);
