@@ -121,6 +121,7 @@ struct OrderView: View {
                             .font(.headline)
                             .foregroundColor(.green)
                             .frame(maxWidth: .infinity)
+                            .listRowSeparator(.hidden)
                             .listRowBackground(Color(.systemGroupedBackground))
                     }
                 }
