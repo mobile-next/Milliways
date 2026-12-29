@@ -17,7 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@mobilewright/test": "^1.4.0",
-    "mobilewright": "^1.4.0"
+    "@mobilewright/test": "^1.6.0",
+    "mobilewright": "^1.6.0"
   }
 }
