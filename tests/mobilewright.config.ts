@@ -21,10 +21,10 @@ const config: MobilewrightConfig = {
   testDir: '.',
 
   // conformance suite is opt-in, run it with `npm run test:conformance`
-  // network interception does not work on cloud devices yet
+  // only the mobilecli and mobilenext drivers support network interception
   ...(process.env['CONFORMANCE']
     ? { testMatch: 'conformance.test.ts' }
-    : { testIgnore: provider === 'mobilecli' ? 'conformance.test.ts' : ['conformance.test.ts', 'network.test.ts'] }),
+    : { testIgnore: ['mobilecli', 'mobilenext'].includes(provider) ? 'conformance.test.ts' : ['conformance.test.ts', 'network.test.ts'] }),
 
   // if a test fails, don't try it again
   retries: 0,
