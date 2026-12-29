@@ -70,6 +70,8 @@ Applying a coupon fetches `https://mobilewright.dev/samples/milliways/coupons/<C
 { "name": "MARVIN", "description": "₭20 off your order", "percentOff": 0, "centsOff": 2000 }
 ```
 
+When a coupon brings the total of an order to exactly ₭0.00, the order screen says "Your order is free!". `MARVIN` does that only for an order of exactly ₭20, but a test can change the real coupon on its way to the app: `tests/network.test.ts` turns `MARVIN` into 100% off.
+
 ## Web views
 
 My Account has two web views. **Allergen Guide** shows pages bundled with the app (`web/`), so it works offline: a search field, allergen checkboxes, an email form and a link to a second page. **README** loads this repository's README from GitHub. **Visit our website** opens the browser.

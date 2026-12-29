@@ -224,6 +224,18 @@ fun OrderScreen(
                         )
                     }
                 }
+
+                if (orderManager.finalTotalInCents == 0L) {
+                    item {
+                        Text(
+                            "Your order is free!",
+                            fontWeight = FontWeight.Bold,
+                            color = MilliwaysGreen,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                    }
+                }
             }
 
             TextButton(
