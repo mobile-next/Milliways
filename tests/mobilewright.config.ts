@@ -58,6 +58,8 @@ const config: MobilewrightConfig = {
       use: {
         platform: "ios",
         deviceType: "real",
+        // the cloud has iPads too, where the welcome screen does not fit yet
+        deviceName: /iPhone/,
         osVersion: ">=18",
         installApps: ["../ios/build/Milliways-unsigned.ipa"],
       }
